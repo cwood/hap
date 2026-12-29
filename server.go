@@ -192,6 +192,17 @@ func (s *Server) IsPaired() bool {
 	return len(s.st.Pairings()) > 0
 }
 
+// Clients returns how many paired clients are connected.
+func (s *Server) Clients() int {
+	count := 0
+	for _, v := range s.sessions() {
+		if _, ok := v.(*session); ok {
+			count++
+		}
+	}
+	return count
+}
+
 // ListenAndServe starts the server.
 func (s *Server) ListenAndServe(ctx context.Context) error {
 	err := s.prepare()
