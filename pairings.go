@@ -31,7 +31,7 @@ func (srv *Server) pairings(res http.ResponseWriter, req *http.Request) {
 
 	d := struct {
 		Method     byte   `tlv8:"0"`
-		Identifier string `tlv8:"1"`
+		Identifier string `tlv8:"1,optional"`
 		PublicKey  []byte `tlv8:"3,optional"`
 		Permission byte   `tlv8:"11,optional"`
 		State      byte   `tlv8:"6"`
@@ -46,7 +46,7 @@ func (srv *Server) pairings(res http.ResponseWriter, req *http.Request) {
 
 	switch d.Method {
 	case MethodAddPairing:
-		log.Debug.Println("add pairing", d.Identifier)
+		log.Info.Println("add pairing", d.Identifier)
 
 		if ss.Pairing.Permission != PermissionAdmin {
 			log.Info.Println("operation not allowed for non-admin controllers")
@@ -138,15 +138,26 @@ func (srv *Server) pairings(res http.ResponseWriter, req *http.Request) {
 		}
 
 	case MethodListPairings:
-		log.Debug.Println("list pairings")
-		ps := srv.st.Pairings()
-		resp := make([]pairingPayload, len(ps))
-		for i, p := range ps {
-			resp[i] = pairingPayload{
+		log.Info.Println("list pairings")
+
+		if ss.Pairing.Permission != PermissionAdmin {
+			log.Info.Println("operation not allowed for non-admin controllers")
+			tlv8Error(res, M2, TlvErrorAuthentication)
+			return
+		}
+
+		resp := struct {
+			State    byte             `tlv8:"6"`
+			Pairings []pairingPayload `tlv8:"-"`
+		}{
+			State: M2,
+		}
+		for _, p := range srv.st.Pairings() {
+			resp.Pairings = append(resp.Pairings, pairingPayload{
 				Identifier: p.Name,
 				PublicKey:  p.PublicKey,
 				Permission: p.Permission,
-			}
+			})
 		}
 		tlv8OK(res, resp)
 	}
