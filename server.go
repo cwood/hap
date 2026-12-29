@@ -492,7 +492,7 @@ func (s *Server) txtRecords() map[string]string {
 		"s#": "1",
 		"sf": fmt.Sprintf("%d", to.Int64(!s.IsPaired())),
 		"ff": fmt.Sprintf("%d", to.Int64(s.MfiCompliant)),
-		"md": s.a.Name(),
+		"md": s.a.Info.Model.Value(),
 		"ci": fmt.Sprintf("%d", s.a.Type),
 		"sh": s.setupHash(),
 	}
