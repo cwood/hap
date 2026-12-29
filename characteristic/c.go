@@ -163,8 +163,9 @@ func (c *C) setValue(v interface{}, req *http.Request) (interface{}, int) {
 	oldVal := c.Val
 	c.m.Unlock()
 
-	// ignore the same newVal
-	if oldVal == newVal && !c.updateOnSameValue {
+	// ignore the same newVal, but never what a person asks for: the value may be
+	// out of date
+	if oldVal == newVal && !c.updateOnSameValue && req == nil {
 		// no error
 		return nil, 0
 	}
