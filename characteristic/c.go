@@ -36,7 +36,7 @@ const (
 	FormatUInt8  = "uint8"
 	FormatUInt16 = "uint16"
 	FormatUInt32 = "uint32"
-	FormatInt32  = "int32"
+	FormatInt32  = "int"
 	FormatUInt64 = "uint64"
 	FormatData   = "data"
 	FormatTLV8   = "tlv8"
