@@ -229,6 +229,13 @@ func (c *C) SetEvent(remoteAddr string, enable bool) {
 	c.events[remoteAddr] = enable
 }
 
+// DropEvents forgets a client that is gone.
+func (c *C) DropEvents(remoteAddr string) {
+	c.m.Lock()
+	defer c.m.Unlock()
+	delete(c.events, remoteAddr)
+}
+
 func (c *C) HasEventsEnabled(remoteAddr string) bool {
 	c.m.Lock()
 	defer c.m.Unlock()

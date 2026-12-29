@@ -99,6 +99,8 @@ func NewServer(store Store, a *accessory.A, as ...*accessory.A) (*Server, error)
 	s.ss = &http.Server{
 		Handler:   r,
 		ConnState: s.connStateEvent,
+		// Whoever says nothing doesn't keep one of the few places.
+		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	// Load the stored uuid or generate a new one.
@@ -206,7 +208,7 @@ func (s *Server) listenAndServe(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	ln := &listener{tcpLn.(*net.TCPListener)}
+	ln := newListener(tcpLn.(*net.TCPListener))
 
 	// Get the port from the listener address because it
 	// it might be different than specified in Port.
@@ -385,6 +387,13 @@ func (s *Server) connStateEvent(conn net.Conn, event http.ConnState) {
 		delete(s.sess, addr)
 		delete(s.cons, addr)
 		s.mux.Unlock()
+		for _, a := range append([]*accessory.A{s.a}, s.as...) {
+			for _, service := range a.Ss {
+				for _, c := range service.Cs {
+					c.DropEvents(addr)
+				}
+			}
+		}
 	}
 }
 

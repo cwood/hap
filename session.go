@@ -23,6 +23,14 @@ func setConn(addr string, conn *conn) {
 	cons[addr] = conn
 }
 
+func dropConn(addr string, conn *conn) {
+	mux.Lock()
+	defer mux.Unlock()
+	if cons[addr] == conn {
+		delete(cons, addr)
+	}
+}
+
 func getConn(req *http.Request) *conn {
 	mux.Lock()
 	defer mux.Unlock()
